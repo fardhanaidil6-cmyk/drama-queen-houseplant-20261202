@@ -26,11 +26,17 @@ def main() -> int:
     try:
         primary.parent.mkdir(parents=True, exist_ok=True)
         primary.write_text(ENTRY, encoding="utf-8")
+        # Read back and verify: a partial or failed write must fail
+        # loudly instead of shipping a truncated entry.
+        if primary.read_text(encoding="utf-8") != ENTRY:
+            raise SystemExit("entry.txt did not round-trip intact")
         out = primary
     except OSError:
         fallback = Path("output") / "entry.txt"
         fallback.parent.mkdir(parents=True, exist_ok=True)
         fallback.write_text(ENTRY, encoding="utf-8")
+        if fallback.read_text(encoding="utf-8") != ENTRY:
+            raise SystemExit("entry.txt did not round-trip intact")
         out = fallback
     print(f"wrote {out} ({len(ENTRY)} characters)")
     return 0
